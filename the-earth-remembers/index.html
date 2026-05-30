@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Earth Remembers — Field Dossier Deck</title>
+<style>
+  deck-stage:not(:defined) { visibility: hidden; }
+  html, body { margin: 0; background: #0c130d; }
+
+  :root {
+    --paper: #F1EBDF; --paper2:#E7DFCF; --ink:#173d1f; --forest:#1a5c2a;
+    --gold:#b08a2e; --red:#b6433f; --char:#2b2618; --mute:#6d6450; --line:rgba(23,61,31,0.22);
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --mono: "SFMono-Regular", "JetBrains Mono", Menlo, "Courier New", monospace;
+  }
+
+  section { font-family: var(--sans); color: var(--char); background: var(--paper); }
+
+  /* ---------- shared dossier chrome ---------- */
+  .doc { position:absolute; inset:0; padding:42px 60px 34px; box-sizing:border-box; display:flex; flex-direction:column; }
+  .hdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .hdr .l { display:flex; align-items:center; gap:13px; }
+  .hdr img { height:20px; }
+  .hdr .tag, .hdr .file { font-family:var(--mono); font-size:11.5px; letter-spacing:0.12em; text-transform:uppercase; color:var(--mute); }
+  .hdr .tag.forest { color:var(--forest); }
+  .rule { height:0; border-top:2px solid var(--ink); opacity:.9; }
+  .rule.thin { border-top:1px solid var(--ink); opacity:.3; }
+  .foot { font-family:var(--mono); font-size:11px; letter-spacing:0.06em; color:var(--mute); text-transform:uppercase; display:flex; justify-content:space-between; align-items:baseline; gap:18px; }
+  .foot .credit { white-space:nowrap; color:var(--ink); opacity:.55; }
+  .foot .credit b { font-weight:600; letter-spacing:0.04em; }
+
+  .body { flex:1; display:flex; min-height:0; padding-top:26px; }
+
+  /* analysis column */
+  .anl { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; padding-left:6px; }
+  .lbl { font-family:var(--mono); font-size:12px; letter-spacing:0.12em; text-transform:uppercase; color:var(--forest); }
+  .lbl.mute { color:var(--mute); }
+  .figrow { display:flex; align-items:baseline; gap:18px; margin:6px 0 4px; }
+  .fig { font-family:var(--serif); font-weight:700; font-size:104px; line-height:.82; color:var(--forest); letter-spacing:-0.02em; }
+  .fig.sm { font-size:66px; }
+  .figunit { font-family:var(--sans); font-size:18px; font-weight:700; letter-spacing:0.05em; color:var(--char); line-height:1.2; max-width:240px; }
+  .figunit span { display:block; font-weight:400; font-size:13.5px; color:var(--mute); margin-top:3px; }
+  .lyric { font-family:var(--serif); font-style:italic; font-size:20px; line-height:1.42; color:var(--char); max-width:460px; margin:18px 0 22px; }
+  .tbl { border-top:1px solid var(--ink); max-width:480px; }
+  .tbl .r { display:flex; justify-content:space-between; align-items:baseline; padding:9px 0; border-bottom:1px solid var(--line); }
+  .tbl .k { font-size:14.5px; color:var(--mute); }
+  .tbl .v { font-family:var(--mono); font-size:14.5px; font-weight:700; color:var(--char); }
+  .verdict { font-family:var(--serif); font-size:18px; font-weight:700; color:var(--forest); margin-top:20px; max-width:500px; text-wrap:balance; }
+  .meta { font-size:13px; color:var(--mute); margin-top:14px; line-height:1.6; max-width:480px; }
+  .meta b { color:var(--gold); letter-spacing:0.05em; }
+  .new { display:inline-flex; align-items:center; gap:7px; background:var(--red); color:#fff; font-family:var(--sans); font-weight:700; font-size:12.5px; letter-spacing:0.08em; text-transform:uppercase; padding:7px 13px; border-radius:5px; align-self:flex-start; }
+
+  /* phone column */
+  .phonecol { width:352px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+  .phone { width:282px; height:560px; background:#131313; border-radius:44px; padding:11px; box-sizing:border-box; position:relative;
+           box-shadow:0 34px 70px -26px rgba(0,0,0,.55), 0 0 0 2px #2c2c2c inset; }
+  .island { position:absolute; top:21px; left:50%; transform:translateX(-50%); width:86px; height:25px; background:#000; border-radius:20px; z-index:8; }
+  .screen { width:100%; height:100%; background:#fff; border-radius:36px; overflow:hidden; display:flex; flex-direction:column; position:relative; }
+
+  /* instagram status bar */
+  .igstat { height:30px; flex-shrink:0; display:flex; align-items:center; justify-content:space-between; padding:6px 20px 0; font-size:12px; font-weight:700; color:#0d1a0f; }
+  .igstat .icns { display:flex; gap:5px; align-items:center; }
+  .igstat svg { width:14px; height:14px; }
+
+  /* instagram feed header */
+  .igh { height:46px; flex-shrink:0; display:flex; align-items:center; justify-content:space-between; padding:0 11px; }
+  .igh .who { display:flex; align-items:center; gap:9px; }
+  .igring { width:33px; height:33px; border-radius:50%; padding:2px; background:conic-gradient(from 200deg,#c8a84b,#5aaa6a,#1a5c2a,#c8a84b); display:flex; }
+  .igring .av { flex:1; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; }
+  .igring .av img { width:25px; }
+  .igh .nm { font-size:13px; font-weight:700; color:#0d1a0f; line-height:1.2; }
+  .igh .nm small { display:block; font-weight:400; font-size:11px; color:#737373; }
+  .igh svg { width:19px; height:19px; color:#0d1a0f; }
+
+  .igimg { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; }
+  .igimgwrap { position:relative; flex-shrink:0; }
+  .carpill { position:absolute; top:10px; right:10px; background:rgba(0,0,0,.6); color:#fff; font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; }
+  .cardots { position:absolute; bottom:10px; left:0; right:0; display:flex; justify-content:center; gap:5px; }
+  .cardots i { width:5px; height:5px; border-radius:50%; background:rgba(255,255,255,.55); }
+  .cardots i.on { background:#fff; }
+
+  /* interactive carousel (scroll-based — robust under deck-stage scale) */
+  .igcar { overflow:hidden; }
+  .carscroll { width:100%; overflow:hidden; }
+  .cartrack { display:flex; }
+  .cartrack .igimg { flex:0 0 100%; }
+  .carnav { position:absolute; top:50%; transform:translateY(-50%); width:30px; height:30px; border:0; border-radius:50%;
+            background:rgba(13,26,15,.42); color:#fff; font-size:20px; line-height:1; display:flex; align-items:center; justify-content:center;
+            cursor:pointer; z-index:5; padding:0; opacity:0; transition:opacity .2s; user-select:none; }
+  .igcar:hover .carnav { opacity:1; }
+  .carnav.prev { left:8px; } .carnav.next { right:8px; }
+  .carnav:disabled { opacity:0 !important; pointer-events:none; }
+  .cardots i { cursor:pointer; }
+
+  .igact { height:42px; flex-shrink:0; display:flex; align-items:center; justify-content:space-between; padding:0 12px; }
+  .igact .grp { display:flex; gap:14px; align-items:center; }
+  .igact svg { width:24px; height:24px; color:#0d1a0f; }
+  .igact svg.heart { color:var(--red); fill:var(--red); }
+  .iglikes { padding:1px 13px 0; font-size:13px; font-weight:700; color:#0d1a0f; }
+  .igcap { padding:5px 13px 0; font-size:12.5px; line-height:1.45; color:#0d1a0f; }
+  .igcap b { font-weight:700; }
+  .igcap .tags { color:#1c4a8a; }
+  .igtime { padding:6px 13px 0; font-size:10px; letter-spacing:0.04em; color:#9a9a9a; text-transform:uppercase; }
+  .ignav { margin-top:auto; height:46px; flex-shrink:0; border-top:1px solid #efefef; display:flex; align-items:center; justify-content:space-around; }
+  .ignav svg { width:24px; height:24px; color:#0d1a0f; }
+
+  /* reel / story full-bleed */
+  .fsimg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .fsdark { position:absolute; inset:0; background:linear-gradient(to bottom, rgba(0,0,0,.45) 0%, transparent 22%, transparent 60%, rgba(0,0,0,.6) 100%); }
+  .reelrail { position:absolute; right:10px; bottom:74px; display:flex; flex-direction:column; gap:18px; align-items:center; z-index:4; }
+  .reelrail .it { display:flex; flex-direction:column; align-items:center; gap:3px; color:#fff; font-size:10px; font-weight:600; }
+  .reelrail svg { width:26px; height:26px; color:#fff; }
+  .reelrail svg.heart { fill:#fff; }
+  .reelcap { position:absolute; left:12px; right:64px; bottom:60px; z-index:4; color:#fff; }
+  .reelcap .nm { font-size:12.5px; font-weight:700; display:flex; align-items:center; gap:7px; }
+  .reelcap .tx { font-size:11.5px; line-height:1.4; margin-top:6px; opacity:.95; }
+  .reelaudio { position:absolute; left:12px; right:64px; bottom:38px; z-index:4; color:#fff; font-size:10.5px; display:flex; align-items:center; gap:6px; opacity:.9; }
+  .reelaudio svg { width:12px; height:12px; }
+  .playbadge { position:absolute; top:14px; left:14px; z-index:4; display:flex; align-items:center; gap:6px; color:#fff; font-size:11px; font-weight:700; letter-spacing:0.05em; }
+  .playbadge svg { width:16px; height:16px; fill:#fff; }
+
+  /* story */
+  .storybars { position:absolute; top:12px; left:12px; right:12px; display:flex; gap:4px; z-index:6; }
+  .storybars i { flex:1; height:2.5px; border-radius:2px; background:rgba(255,255,255,.4); }
+  .storybars i.on { background:#fff; }
+  .storyhead { position:absolute; top:24px; left:12px; right:12px; display:flex; align-items:center; gap:8px; z-index:6; color:#fff; }
+  .storyhead .av { width:28px; height:28px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; }
+  .storyhead .av img { width:22px; }
+  .storyhead .nm { font-size:12.5px; font-weight:700; }
+  .storyhead .nm small { font-weight:400; opacity:.8; margin-left:5px; }
+  .storyhead .x { margin-left:auto; }
+  .storyhead svg { width:18px; height:18px; color:#fff; }
+  .addyours { position:absolute; left:50%; top:62%; transform:translate(-50%,-50%); z-index:6; display:flex; flex-direction:column; align-items:center; }
+  .ay-circ { width:74px; height:74px; border-radius:50%; background:rgba(20,20,20,.55); border:2px solid rgba(255,255,255,.85); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; }
+  .ay-circ svg { width:30px; height:30px; color:#fff; }
+  .ay-lbl { margin-top:9px; background:#fff; color:#0d1a0f; font-size:11px; font-weight:700; padding:6px 12px; border-radius:999px; max-width:150px; text-align:center; line-height:1.3; }
+  .ay-add { margin-top:6px; background:rgba(255,255,255,.22); color:#fff; font-size:10px; font-weight:700; letter-spacing:0.06em; padding:4px 11px; border-radius:999px; text-transform:uppercase; }
+  .storyfoot { position:absolute; left:12px; right:12px; bottom:16px; z-index:6; display:flex; align-items:center; gap:10px; }
+  .storyfoot .send { flex:1; border:1px solid rgba(255,255,255,.6); border-radius:999px; padding:9px 14px; color:rgba(255,255,255,.85); font-size:11.5px; }
+  .storyfoot svg { width:21px; height:21px; color:#fff; }
+
+  /* cover */
+  .cov-body { flex:1; display:flex; padding-top:30px; min-height:0; }
+  .cov-l { flex:1.25; min-width:0; padding-right:42px; display:flex; flex-direction:column; justify-content:center; }
+  .cov-kicker { font-family:var(--mono); font-size:13px; letter-spacing:0.1em; color:var(--red); margin-bottom:18px; }
+  .cov-title { font-family:var(--serif); font-weight:700; font-size:84px; line-height:.96; color:var(--forest); letter-spacing:-0.01em; }
+  .cov-sub { font-family:var(--serif); font-style:italic; font-size:22px; color:var(--char); margin-top:24px; max-width:540px; line-height:1.4; }
+  .tabs { display:flex; gap:9px; margin-top:30px; }
+  .tab { font-family:var(--mono); font-size:12px; letter-spacing:0.07em; color:var(--forest); border:1px solid var(--forest); padding:4px 11px; text-transform:uppercase; }
+  .cov-r { width:368px; flex-shrink:0; border-left:1px solid var(--line); padding-left:34px; display:flex; flex-direction:column; justify-content:center; box-sizing:border-box; }
+  .cov-r .ct { font-family:var(--mono); font-size:12px; letter-spacing:0.14em; color:var(--mute); margin-bottom:14px; }
+  .toc { display:flex; align-items:baseline; gap:13px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .toc .n { font-family:var(--mono); font-size:14px; color:var(--gold); font-weight:700; }
+  .toc .t { font-size:15px; color:var(--char); font-weight:600; flex:1; }
+  .toc .d { font-family:var(--serif); font-style:italic; font-size:14px; color:var(--mute); }
+
+  /* strategy slide */
+  .strat-body { flex:1; display:flex; gap:42px; padding-top:26px; min-height:0; }
+  .strat-l { flex:1.3; min-width:0; display:flex; flex-direction:column; justify-content:center; }
+  .strat-r { width:404px; flex-shrink:0; border-left:1px solid var(--line); padding-left:36px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; }
+  .strat-h { font-family:var(--mono); font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--mute); margin-bottom:14px; }
+  .aud { padding:13px 0; border-bottom:1px solid var(--line); }
+  .aud.first { border-top:1px solid var(--ink); }
+  .aud-top { display:flex; align-items:baseline; gap:12px; margin-bottom:5px; }
+  .aud-rank { font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:0.08em; color:var(--forest); }
+  .aud-name { font-size:17px; font-weight:700; color:var(--char); }
+  .aud-age { font-family:var(--mono); font-size:12.5px; color:var(--gold); margin-left:auto; }
+  .aud-desc { font-size:13.5px; line-height:1.5; color:var(--mute); max-width:580px; }
+  .rat { font-family:var(--serif); font-size:16px; line-height:1.52; color:var(--char); }
+  .rat-stat { margin-top:20px; padding-top:16px; border-top:1px solid var(--line); }
+  .rat-stat .big { font-family:var(--serif); font-weight:700; font-size:40px; color:var(--forest); line-height:1; }
+  .rat-stat .cap { font-size:12.5px; color:var(--mute); margin-top:9px; line-height:1.45; }
+
+  /* copy-paste caption card */
+  .cap-card { border:1px solid var(--ink); background:rgba(255,255,255,.5); padding:13px 16px; max-width:540px; box-sizing:border-box; }
+  .cap-head { font-family:var(--mono); font-size:10.5px; letter-spacing:0.13em; text-transform:uppercase; color:var(--forest); display:flex; align-items:center; gap:8px; margin-bottom:9px; }
+  .cap-head .pin { margin-left:auto; color:var(--mute); }
+  .cap-body { font-family:var(--sans); font-size:12px; line-height:1.55; color:var(--char); }
+  .cap-body .lnk { color:#1c4a8a; }
+  .cap-tags { font-family:var(--sans); font-size:12px; font-weight:600; color:var(--green-medium, #2f7d43); margin-top:9px; line-height:1.5; }
+  .cap-tags span { color:#1a5c2a; }
+  .anl .meta.tight { margin-top:13px; }
+</style>
+</head>
+<body>
+<deck-stage width="1280" height="720">
+
+  <!-- ============ SLIDE 1 · COVER ============ -->
+  <section data-label="Cover">
+    <div class="doc">
+      <div class="hdr">
+        <div class="l"><img src="assets/greenpeace-logo.png" alt="Greenpeace" /><span class="tag">MENA · Field Dossier</span></div>
+        <span class="file">FILE / GAZA-ENV-2024</span>
+      </div>
+      <div class="rule"></div>
+      <div class="cov-body">
+        <div class="cov-l">
+          <div class="cov-kicker">AN INSTAGRAM CAMPAIGN — 04 POSTS</div>
+          <div class="cov-title">The Earth<br />Remembers</div>
+          <div class="cov-sub">Documenting the environmental destruction of Gaza &amp; Palestine — four native Instagram posts, four ways to bear witness.</div>
+          <div class="tabs"><span class="tab">Grief</span><span class="tab">Memory</span><span class="tab">Analysis</span><span class="tab">Resistance</span></div>
+        </div>
+        <div class="cov-r">
+          <div class="ct">CONTENTS</div>
+          <div class="toc"><span class="n">01</span><span class="t">Static Image</span><span class="d">Water</span></div>
+          <div class="toc"><span class="n">02</span><span class="t">Carousel ×4</span><span class="d">Olive Trees</span></div>
+          <div class="toc"><span class="n">03</span><span class="t">Reel · 45s</span><span class="d">Carbon Cost</span></div>
+          <div class="toc"><span class="n">04</span><span class="t">Story · Add Yours</span><span class="d">Resistance</span></div>
+        </div>
+      </div>
+      <div class="foot"><span class="src">Source — Al Hattab, F. (2024). Scorched Earth: Making Gaza Uninhabitable for Generations to Come. Greenpeace MENA.</span><span class="credit">Designed with <b>Claude</b></span></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 2 · STRATEGY ============ -->
+  <section data-label="Strategy">
+    <div class="doc">
+      <div class="hdr">
+        <span class="tag forest">Strategy · Audiences &amp; Platform</span>
+        <span class="file">Reach Plan / Instagram</span>
+      </div>
+      <div class="rule"></div>
+      <div class="strat-body">
+        <div class="strat-l">
+          <div class="strat-h">Target Audiences</div>
+          <div class="aud first">
+            <div class="aud-top"><span class="aud-rank">PRIMARY</span><span class="aud-name">Environmental Justice Advocates</span><span class="aud-age">Ages 18–35</span></div>
+            <div class="aud-desc">Greenpeace’s core activist base. They engage with visual, data-grounded content that names systemic causes — exactly the register of this campaign.</div>
+          </div>
+          <div class="aud">
+            <div class="aud-top"><span class="aud-rank">SECONDARY</span><span class="aud-name">Palestinian Diaspora &amp; Solidarity Communities</span><span class="aud-age">Ages 18–45</span></div>
+            <div class="aud-desc">High amplification potential. Connects personal and ancestral experience to the global environmental-justice frame; drives shares and saves.</div>
+          </div>
+          <div class="aud">
+            <div class="aud-top"><span class="aud-rank">TERTIARY</span><span class="aud-name">Greenpeace Donors &amp; Advocates</span><span class="aud-age">Ages 25–50</span></div>
+            <div class="aud-desc">Activated by Post 4’s “Add Yours” sticker and the petition CTA — turning passive supporters into public participants.</div>
+          </div>
+        </div>
+        <div class="strat-r">
+          <div class="strat-h">Why Instagram</div>
+          <div class="rat">Instagram reaches Greenpeace’s core activist demographic — 18–35s who engage with cause-driven content and community organizing. Its Static, Carousel, Reel and Stories formats let one campaign move through <b>grief → memory → analysis → resistance</b>, each post in a different native format.</div>
+          <div class="rat-stat">
+            <div class="big">11% → 20%</div>
+            <div class="cap">Share of U.S. adults using Instagram, 2020–2025 — with younger adults heavily overrepresented. <i>Pew Research, 2025.</i></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="src">Source — Pew Research (2025) · Al Hattab, F. (2024). Scorched Earth. Greenpeace MENA.</span><span class="credit">Designed with <b>Claude</b></span></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 2 · POST 1 STATIC ============ -->
+  <section data-label="Post 1 · Static">
+    <div class="doc">
+      <div class="hdr">
+        <span class="tag forest">Post 01 · Static Image · Instagram Feed</span>
+        <span class="file">Tone / Grief · Witness</span>
+      </div>
+      <div class="rule"></div>
+      <div class="body">
+        <div class="phonecol">
+          <div class="phone"><div class="island"></div><div class="screen">
+            <div class="igstat"><span>9:41</span><span class="icns"><i data-lucide="signal"></i><i data-lucide="wifi"></i><i data-lucide="battery-full"></i></span></div>
+            <div class="igh">
+              <div class="who"><div class="igring"><div class="av"><img src="assets/greenpeace-logo.png" alt=""/></div></div>
+                <div class="nm">greenpeace<small>Gaza · Palestine</small></div></div>
+              <i data-lucide="more-horizontal"></i>
+            </div>
+            <div class="igimgwrap"><img class="igimg" src="assets/post1-water-square.png" alt="" /></div>
+            <div class="igact"><div class="grp"><i data-lucide="heart" class="heart"></i><i data-lucide="message-circle"></i><i data-lucide="send"></i></div><i data-lucide="bookmark"></i></div>
+            <div class="iglikes">12,847 likes</div>
+            <div class="igcap"><b>greenpeace</b> Water is not a weapon. It is a right. <span class="tags">#TheEarthRemembers</span></div>
+            <div class="igtime">2 hours ago</div>
+            <div class="ignav"><i data-lucide="home"></i><i data-lucide="search"></i><i data-lucide="plus-square"></i><i data-lucide="clapperboard"></i><i data-lucide="user"></i></div>
+          </div></div>
+        </div>
+        <div class="anl">
+          <div class="lbl">Daily water per person · Gaza, April 2024</div>
+          <div class="figrow"><span class="fig">2–8</span><span class="figunit">LITRES<span>per person / day</span></span></div>
+          <div class="cap-card">
+            <div class="cap-head">Caption — copy &amp; paste <span class="pin">▢ ready to post</span></div>
+            <div class="cap-body">2 to 8 litres. That is how much water a person in Gaza receives each day. Before October 2023, it was 85 litres. The minimum needed for health and hygiene is 20. 60,000 cubic metres of untreated sewage now flow daily into the Mediterranean Sea. Water is not a weapon. It is a right. Greenpeace does not look away.<br />🌊 Read the full Greenpeace report: <span class="lnk">link in bio</span> · ✍️ Sign the petition: <span class="lnk">link in bio</span></div>
+            <div class="cap-tags"><span>#TheEarthRemembers</span> <span>#Greenpeace</span> <span>#WaterIsARight</span> <span>#GazaWaterCrisis</span> <span>#ClimateJustice</span></div>
+          </div>
+          <div class="meta tight"><b>PILLAR</b> Inspire + Educate &nbsp;·&nbsp; <b>BEST TIME</b> Tue 1–7 PM &nbsp;·&nbsp; foundational awareness post</div>
+        </div>
+      </div>
+      <div class="foot"><span class="src">Image — GPT Image 2.0 · Square feed frame · Source: Al Hattab, F. (2024). Greenpeace MENA.</span><span class="credit">Designed with <b>Claude</b></span></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 3 · POST 2 CAROUSEL ============ -->
+  <section data-label="Post 2 · Carousel">
+    <div class="doc">
+      <div class="hdr">
+        <span class="tag forest">Post 02 · Carousel (4 Slides) · Instagram Feed</span>
+        <span class="file">Tone / Memory · Cultural Grief</span>
+      </div>
+      <div class="rule"></div>
+      <div class="body">
+        <div class="phonecol">
+          <div class="phone"><div class="island"></div><div class="screen">
+            <div class="igstat"><span>9:41</span><span class="icns"><i data-lucide="signal"></i><i data-lucide="wifi"></i><i data-lucide="battery-full"></i></span></div>
+            <div class="igh">
+              <div class="who"><div class="igring"><div class="av"><img src="assets/greenpeace-logo.png" alt=""/></div></div>
+                <div class="nm">greenpeace<small>Gaza · Palestine</small></div></div>
+              <i data-lucide="more-horizontal"></i>
+            </div>
+            <div class="igimgwrap igcar" id="car2">
+              <div class="carscroll" id="car2scroll">
+                <div class="cartrack" id="car2track">
+                  <img class="igimg" src="assets/post2-olive-tree.png" alt="" draggable="false" />
+                  <img class="igimg" src="assets/post2-olive-roots.png" alt="" draggable="false" />
+                  <img class="igimg" src="assets/post2-single-olive.png" alt="" draggable="false" />
+                  <img class="igimg" src="assets/post2-terraced-fields.png" alt="" draggable="false" />
+                </div>
+              </div>
+              <button class="carnav prev" id="car2prev" aria-label="Previous">‹</button>
+              <button class="carnav next" id="car2next" aria-label="Next">›</button>
+              <span class="carpill"><span id="car2idx">1</span>/4</span>
+              <div class="cardots" id="car2dots"><i class="on"></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="igact"><div class="grp"><i data-lucide="heart" class="heart"></i><i data-lucide="message-circle"></i><i data-lucide="send"></i></div><i data-lucide="bookmark"></i></div>
+            <div class="iglikes">9,204 likes</div>
+            <div class="igcap"><b>greenpeace</b> Swipe to witness what has been lost — and what the earth still insists on becoming. 🌿 <span class="tags">#TheEarthRemembers</span></div>
+            <div class="igtime">5 hours ago</div>
+            <div class="ignav"><i data-lucide="home"></i><i data-lucide="search"></i><i data-lucide="plus-square"></i><i data-lucide="clapperboard"></i><i data-lucide="user"></i></div>
+          </div></div>
+        </div>
+        <div class="anl">
+          <div class="lbl">Cropland damaged · Gaza</div>
+          <div class="figrow"><span class="fig">57%</span><span class="figunit">OF CROPLAND<span>damaged or destroyed</span></span></div>
+          <div class="cap-card">
+            <div class="cap-head">Caption — copy &amp; paste <span class="pin">▢ ready to post</span></div>
+            <div class="cap-body">Some things take a century to grow. Gaza’s olive trees — some over 3,000 years old — are food, income, and cultural memory. 57% of Gaza’s cropland has been damaged, and olive trees deliberately targeted. Swipe to witness what has been lost — and what the earth still insists on becoming. 🌿<br />✍️ Read the Greenpeace report: <span class="lnk">link in bio</span></div>
+            <div class="cap-tags"><span>#TheEarthRemembers</span> <span>#Greenpeace</span> <span>#OliveTree</span> <span>#EnvironmentalJustice</span> <span>#ScorchedEarth</span></div>
+          </div>
+          <div class="meta tight"><b>PILLAR</b> Educate + Inspire &nbsp;·&nbsp; <b>BEST TIME</b> Wed 12–9 PM &nbsp;·&nbsp; replays unseen slides; add audio to boost reach</div>
+        </div>
+      </div>
+      <div class="foot"><span class="src">Images — GPT Image 2.0 × 4 · Square feed frame · Source: Al Hattab, F. (2024). Greenpeace MENA.</span><span class="credit">Designed with <b>Claude</b></span></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 4 · POST 3 REEL ============ -->
+  <section data-label="Post 3 · Reel">
+    <div class="doc">
+      <div class="hdr">
+        <span class="tag forest">Post 03 · Reel (~45 sec) · Feed + Reels Tab</span>
+        <span class="file">Tone / Analysis · Systems</span>
+      </div>
+      <div class="rule"></div>
+      <div class="body">
+        <div class="phonecol">
+          <div class="phone"><div class="island"></div><div class="screen" style="background:#0a0a08">
+            <video src="assets/post3-reel.mp4" autoplay loop muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>
+            <div class="fsdark"></div>
+            <div class="playbadge"><i data-lucide="clapperboard"></i> REEL</div>
+            <div class="reelrail">
+              <div class="it"><i data-lucide="heart" class="heart"></i>31.2k</div>
+              <div class="it"><i data-lucide="message-circle"></i>842</div>
+              <div class="it"><i data-lucide="send"></i>Share</div>
+              <div class="it"><i data-lucide="more-horizontal"></i></div>
+            </div>
+            <div class="reelcap">
+              <div class="nm"><span class="igring" style="width:24px;height:24px"><span class="av" style="border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center"><img src="assets/greenpeace-logo.png" style="width:18px" alt=""/></span></span> greenpeace</div>
+              <div class="tx">War doesn’t end when the bombs stop. It lives in the soil.</div>
+            </div>
+            <div class="reelaudio"><i data-lucide="music"></i> Original audio · Greenpeace</div>
+          </div></div>
+        </div>
+        <div class="anl">
+          <div class="lbl">CO₂ emitted · first 120 days of war</div>
+          <div class="figrow"><span class="fig sm">536,410</span><span class="figunit">TONNES CO₂<span style="display:block;font-weight:400;font-size:13.5px;color:var(--mute);margin-top:3px">90% from bombardment</span></span></div>
+          <div class="cap-card">
+            <div class="cap-head">Caption — copy &amp; paste <span class="pin">▢ ready to post</span></div>
+            <div class="cap-body">War doesn’t end when the bombs stop. It lives in the soil. 536,410 tonnes CO₂ · 120 days · 60,000m³ of untreated sewage daily into the Mediterranean Sea. 🌍 Read the full report: <span class="lnk">link in bio</span> · ✍️ Demand environmental protection: <span class="lnk">link in bio</span></div>
+            <div class="cap-tags"><span>#TheEarthRemembers</span> <span>#Greenpeace</span> <span>#EnvironmentalCostOfWar</span> <span>#ClimateJustice</span> <span>#ScorchedEarth</span></div>
+          </div>
+          <div class="meta tight"><b>VIDEO</b> AI watercolour animation, 3 acts · no on-camera talent, no people or named locations &nbsp;·&nbsp; <b>BEST</b> Tue 2–6 PM</div>
+        </div>
+      </div>
+      <div class="foot"><span class="src">Video — Google Veo 3.1 (image-to-video, last-frame) · Vertical 9:16 · Source: Al Hattab, F. (2024). Greenpeace MENA.</span><span class="credit">Designed with <b>Claude</b></span></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 5 · POST 4 STORY ============ -->
+  <section data-label="Post 4 · Story">
+    <div class="doc">
+      <div class="hdr">
+        <span class="tag forest">Post 04 · Instagram Story · 9:16</span>
+        <span class="file">Tone / Resistance</span>
+      </div>
+      <div class="rule"></div>
+      <div class="body">
+        <div class="phonecol">
+          <div class="phone"><div class="island"></div><div class="screen">
+            <img class="fsimg" src="assets/post4-story-sprout.png" alt="" />
+            <div class="storybars"><i class="on"></i><i></i><i></i></div>
+            <div class="storyhead">
+              <div class="av"><img src="assets/greenpeace-logo.png" alt=""/></div>
+              <div class="nm">greenpeace<small>2h</small></div>
+              <i data-lucide="x" class="x"></i>
+            </div>
+            <div class="addyours">
+              <div class="ay-circ"><i data-lucide="camera"></i></div>
+              <div class="ay-lbl">My act of environmental resistance 🌿</div>
+              <div class="ay-add">+ Add Yours</div>
+            </div>
+            <div class="storyfoot">
+              <div class="send">Send message</div>
+              <i data-lucide="heart"></i>
+              <i data-lucide="send"></i>
+            </div>
+          </div></div>
+        </div>
+        <div class="anl">
+          <div class="new">★ New Feature — “Add Yours” Sticker</div>
+          <div class="meta" style="margin:14px 0 16px">Instagram’s “Add Yours” sticker lets any user add their own photo or video to a public chain — turning the audience into participants. Organic UGC, no paid promotion.</div>
+          <div class="cap-card">
+            <div class="cap-head">Caption — copy &amp; paste <span class="pin">▢ ready to post</span></div>
+            <div class="cap-body">To plant is to refuse. To tend is to resist. The war on Gaza has damaged 57% of its cropland — and still, people plant. What does your act of resistance look like? Add yours. 🌿 ✊ Full Greenpeace report: <span class="lnk">link in bio</span></div>
+            <div class="cap-tags"><span>#TheEarthRemembers</span> <span>#Greenpeace</span> <span>#AddYours</span> <span>#EnvironmentalResistance</span> <span>#ScorchedEarth</span></div>
+          </div>
+          <div class="meta tight"><b>PILLAR</b> Inspire + Promote &nbsp;·&nbsp; <b>BEST TIME</b> Wed 12–9 PM &nbsp;·&nbsp; sticker prompt: “My act of environmental resistance 🌿”</div>
+        </div>
+      </div>
+      <div class="foot"><span class="src">Image — GPT Image 2.0 · Link sticker → greenpeace.org/story/68057 · Source: Al Hattab, F. (2024). Greenpeace MENA.</span><span class="credit">Designed with <b>Claude</b></span></div>
+    </div>
+  </section>
+
+</deck-stage>
+
+<script src="deck-stage.js"></script>
+<script>
+  // Load Lucide async so a slow/blocked CDN never hangs the page load.
+  function drawIcons(){ if (window.lucide) window.lucide.createIcons(); }
+  (function(){
+    var s = document.createElement('script');
+    s.src = 'https://unpkg.com/lucide@0.544.0/dist/umd/lucide.js';
+    s.async = true;
+    s.onload = function(){ drawIcons(); };
+    document.head.appendChild(s);
+  })();
+  document.addEventListener('slidechange', drawIcons);
+  var tries = 0, iv = setInterval(function(){ drawIcons(); if (window.lucide || ++tries > 20) clearInterval(iv); }, 250);
+
+
+  // ---- autoplay the active slide's <video> (slides are visibility:hidden, which blocks autoplay) ----
+  (function(){
+    var deck = document.querySelector('deck-stage');
+    function syncVideos(slide){
+      document.querySelectorAll('video').forEach(function(v){ try { v.pause(); } catch(e){} });
+      if (!slide) return;
+      slide.querySelectorAll('video').forEach(function(v){
+        v.muted = true; v.playsInline = true;
+        var p = v.play(); if (p && p.catch) p.catch(function(){});
+      });
+    }
+    if (deck) deck.addEventListener('slidechange', function(e){ syncVideos(e.detail && e.detail.slide); });
+    document.addEventListener('slidechange', function(e){ syncVideos(e.detail && e.detail.slide); });
+  })();
+
+  // ---- interactive carousel (Post 2) ----
+  (function(){
+    var wrap = document.getElementById('car2');
+    var scroller = document.getElementById('car2scroll');
+    var track = document.getElementById('car2track');
+    if (!wrap || !scroller || !track) return;
+    var N = track.children.length, i = 0, curX = 0, anim = null;
+    var idxEl = document.getElementById('car2idx');
+    var dots = Array.prototype.slice.call(document.getElementById('car2dots').children);
+    var prev = document.getElementById('car2prev'), next = document.getElementById('car2next');
+
+    function frameW(){ return scroller.clientWidth || 1; }
+    function setX(px){ curX = px; track.style.transform = 'translateX(' + px + 'px)'; }
+    function syncUI(){
+      if (idxEl) idxEl.textContent = (i + 1);
+      dots.forEach(function(d, k){ d.classList.toggle('on', k === i); });
+      prev.disabled = (i === 0);
+      next.disabled = (i === N - 1);
+    }
+    // animate transform via rAF (instant transforms paint under deck-stage scale; CSS transition / smooth-scroll do not)
+    function animateTo(target){
+      if (anim) cancelAnimationFrame(anim);
+      var start = curX, dist = target - start, dur = 300, t0 = null;
+      if (!dist) { setX(target); return; }
+      function step(ts){
+        if (t0 === null) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        setX(start + dist * e);
+        anim = (p < 1) ? requestAnimationFrame(step) : null;
+      }
+      anim = requestAnimationFrame(step);
+    }
+    function go(n, animate){
+      i = Math.max(0, Math.min(N - 1, n)); syncUI();
+      var target = -i * frameW();
+      if (animate === false) setX(target); else animateTo(target);
+    }
+
+    // keep the deck from treating taps/drags inside the carousel as slide nav
+    ['pointerdown','pointerup','click','touchstart','touchend'].forEach(function(ev){
+      wrap.addEventListener(ev, function(e){ e.stopPropagation(); }, {passive:true});
+    });
+
+    prev.addEventListener('click', function(e){ e.stopPropagation(); go(i - 1); });
+    next.addEventListener('click', function(e){ e.stopPropagation(); go(i + 1); });
+    dots.forEach(function(d, k){ d.addEventListener('click', function(e){ e.stopPropagation(); go(k); }); });
+
+    // drag / swipe — move transform directly, snap on release
+    var dragging = false, startX = 0, dx = 0, w = 1, baseX = 0;
+    wrap.addEventListener('pointerdown', function(e){
+      if (e.target.closest('.carnav') || e.target.closest('.cardots')) return; // let controls click
+      if (anim) { cancelAnimationFrame(anim); anim = null; }
+      dragging = true; startX = e.clientX; dx = 0; w = frameW(); baseX = -i * w;
+      wrap.setPointerCapture && wrap.setPointerCapture(e.pointerId);
+    });
+    wrap.addEventListener('pointermove', function(e){
+      if (!dragging) return;
+      dx = e.clientX - startX;
+      setX(baseX + dx);
+    });
+    function endDrag(){
+      if (!dragging) return;
+      dragging = false;
+      if (Math.abs(dx) > w * 0.16) go(dx < 0 ? i + 1 : i - 1);
+      else go(i);
+    }
+    wrap.addEventListener('pointerup', endDrag);
+    wrap.addEventListener('pointercancel', endDrag);
+    wrap.addEventListener('pointerleave', function(){ if (dragging) endDrag(); });
+
+    go(0, false);
+    window.addEventListener('resize', function(){ go(i, false); });
+  })();
+</script>
+</body>
+</html>

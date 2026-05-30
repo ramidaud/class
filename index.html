@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Class — School Projects</title>
+<style>
+  :root{
+    --paper:#F1EBDF; --ink:#173d1f; --forest:#1a5c2a; --mute:#6d6450; --line:rgba(23,61,31,0.22);
+    --serif:Georgia,"Times New Roman",serif;
+    --mono:"SFMono-Regular","JetBrains Mono",Menlo,"Courier New",monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:#2b2618;font-family:var(--serif);
+       min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:9vh 24px 12vh;}
+  .wrap{width:100%;max-width:760px;}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:0.22em;text-transform:uppercase;color:var(--mute);margin:0 0 14px;}
+  h1{font-size:clamp(38px,7vw,68px);line-height:1.02;margin:0 0 10px;color:var(--ink);font-weight:600;letter-spacing:-0.01em;}
+  .sub{font-size:18px;color:var(--mute);margin:0 0 44px;max-width:46ch;}
+  .rule{height:0;border-top:2px solid var(--ink);opacity:.9;margin:0 0 8px;}
+  ul{list-style:none;margin:0;padding:0;}
+  li a{display:flex;align-items:baseline;justify-content:space-between;gap:20px;
+       text-decoration:none;color:inherit;padding:22px 4px;border-bottom:1px solid var(--line);
+       transition:padding-left .18s ease,background .18s ease;}
+  li a:hover{padding-left:16px;background:rgba(26,92,42,.05);}
+  .t{font-size:24px;color:var(--ink);font-weight:600;}
+  .d{font-family:var(--mono);font-size:11.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--mute);white-space:nowrap;}
+  .arrow{font-family:var(--mono);color:var(--forest);}
+  footer{margin-top:auto;padding-top:48px;font-family:var(--mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--mute);}
+  footer b{font-weight:600;}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="kicker">Coursework · Portfolio</p>
+    <h1>Class</h1>
+    <p class="sub">A home for school projects — design, writing, and experiments.</p>
+    <div class="rule"></div>
+    <ul>
+      <li>
+        <a href="the-earth-remembers/index.html">
+          <span class="t">The Earth Remembers <span class="arrow">→</span></span>
+          <span class="d">Greenpeace MENA · Campaign Deck</span>
+        </a>
+      </li>
+    </ul>
+    <footer>Designed with <b>Claude</b></footer>
+  </div>
+</body>
+</html>
